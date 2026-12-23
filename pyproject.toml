@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "renewdrill"
+version = "0.1.0"
+description = "Rehearse a certificate renewal before it happens: which clients break, why, and from when."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Akhil Vase"}]
+dependencies = ["cryptography>=45"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+renewdrill = "renewdrill.cli:main"
+
+[project.urls]
+Source = "https://github.com/avase33/renewdrill"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/renewdrill"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 200
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "E501", "S603"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"examples/*" = ["S"]
