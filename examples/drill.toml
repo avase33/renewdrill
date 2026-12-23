@@ -1,0 +1,51 @@
+# Copyright 2026 Akhil Vase
+# SPDX-License-Identifier: Apache-2.0
+#
+# An online shop and the programs that connect to it. All made up, but every one of them is a real client.
+# {words} in braces are filled in by renewdrill: see docs/WRITING_DRILLS.md
+
+[service]
+host = "localhost"
+key = "rsa"
+
+[[client]]
+name = "website check"
+run = "curl -sSf --cacert {ca} {url}"
+
+[[client]]
+name = "mobile app"
+run = "curl -sSf --cacert {ca} --pinnedpubkey sha256//{today_key_pin} {url}"
+
+[[client]]
+name = "partner script"
+run = "python3 clients/partner.py {url} {ca} {today_sha256}"
+
+[[client]]
+name = "checkout service"
+run = "node clients/shop.js {url} {ca} {issuer_sha256}"
+
+[[client]]
+name = "billing service"
+run = "java -Djavax.net.ssl.trustStore={old_truststore} -Djavax.net.ssl.trustStorePassword=changeit clients/Billing.java {url}"
+
+[[client]]
+name = "report job"
+run = "go run clients/report.go {url} {ca}"
+
+[[client]]
+name = "card terminal"
+run = "curl -sSf --cacert {ca} --tls-max 1.2 --ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384 {url}"
+
+[[client]]
+name = "expiry alarm"
+run = "sh clients/monitor.sh {host}:{port} {host}"
+monitor = true
+
+[[client]]
+name = "bank connection"
+run = "curl -sSf --cacert {ca} --cert {client_cert} --key {client_key} {url}"
+mutual = true
+
+[[client]]
+name = "night backup"
+run = "curl -sSfk {url}"
