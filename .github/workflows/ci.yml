@@ -1,0 +1,27 @@
+# Copyright 2026 Akhil Vase
+# SPDX-License-Identifier: Apache-2.0
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: the example must find seven clients that break
+        run: |
+          code=0
+          renewdrill run examples/drill.toml --out result.txt || code=$?
+          cat result.txt
+          test "$code" -eq 1
+          grep -q "^7 of 10 clients will break" result.txt
